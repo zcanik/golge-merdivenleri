@@ -1,0 +1,8 @@
+{
+  "name": "golge-merdivenleri",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gölge Merdivenleri: özgün izometrik yol bulmacası prototipi",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "license": "UNLICENSED"
+}

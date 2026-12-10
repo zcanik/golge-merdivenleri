@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gölge Merdivenleri</title>
+<meta name="claude:search" content="Gölge Merdivenleri, bir gece rasathanesinde geçen üç odalık izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak küçük bir feneri yürütür, pirinç çarkla yapıları 90 derece çevirir, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer. Çivit gökyüzü, ay taşı bloklar ve pirinç ayrıntılar; imkânsız geometri ve optik illüzyon bulmacası türünde, reklamsız ve çevrimdışı.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, gece, az söz; oyuncu düşünürken araya girmeyen arayüz.
+   IDEA: bir rasathanenin pirinç gök haritası; odalar onun üzerinde duran ay taşı maketleri.
+   PICTURE: tuvalin tamamı oyun; arkada gök haritası halkaları, hilal ve yıldızlar.
+   COLOUR and TYPE: çivit gece #15163a, ay taşı #e9e4f5, pirinç #e0b25c; Marcellus başlık, Nunito Sans metin.
+   LAYOUT: tam ekran tuval; üstte ince HUD, altta çevirme düğmeleri; menüler ortada tek kart. */
+:root{color-scheme:dark;--bg:#15163a;--ink:#f3efe6;--mut:#bdb6dd;--brass:#e0b25c;--card:rgba(24,24,60,.92);--line:rgba(224,178,92,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:rgba(30,30,72,.85);padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button.ana{background:var(--brass);color:#1c1638;border-color:var(--brass);font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#15163aee,#15163a00)}
+#hud .ad{flex:1;text-align:center;line-height:1.2}
+#hud .ad b{display:block;font:22px/1.1 Marcellus,serif;letter-spacing:.01em}
+#hud .ad small{color:var(--mut);font-size:13px}
+#alt{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:12px;padding:10px 10px max(14px,env(safe-area-inset-bottom));pointer-events:none}
+#alt>*{pointer-events:auto}
+#ipucu{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:min(520px,calc(100% - 24px));text-align:center;color:var(--mut);font-size:15px;margin:0;pointer-events:none}
+.cevir{font-size:22px;width:56px;height:56px;border-radius:50%}
+.ekran{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(14,14,40,.55)}
+.ekran[hidden],#hud[hidden],#alt[hidden],#ipucu[hidden]{display:none}
+.kart{width:min(460px,100%);max-height:calc(100% - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008}
+h1,h2{font-family:Marcellus,serif;font-weight:400;line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(36px,9vw,52px)}h2{font-size:28px}
+h3{font-size:16px;margin:18px 0 6px}
+.kart p{margin:0 0 14px;color:var(--mut)}
+.dugmeler{display:grid;gap:10px;margin-top:18px}
+.odalar{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.odalar button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px}
+.odalar .no{font:24px Marcellus,serif;color:var(--brass);width:28px;flex:none}
+.odalar .bilgi{flex:1}.odalar .bilgi small{display:block;color:var(--mut);font-size:13px}
+.odalar svg,.simge svg{flex:none;width:28px;height:28px}
+.simge{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.simge li{display:flex;gap:10px;align-items:center;font-size:15px}
+label.sec{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+label.sec input{width:22px;height:22px;accent-color:var(--brass)}
+#onay{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+#onay p{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:420px){#hud .ad b{font-size:18px}#hud button.metinli span{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun alanı" role="img"></canvas>
+
+<header id="hud" hidden>
+  <button id="bGeri" class="metinli" aria-label="Odalar">‹ <span data-t="odalar"></span></button>
+  <div class="ad"><b id="hAd"></b><small id="hSayac"></small></div>
+  <button id="bYeniden" aria-label="Yeniden başla">↺</button>
+  <button id="bYardim" aria-label="Nasıl oynanır">?</button>
+</header>
+<p id="ipucu" hidden></p>
+<div id="alt" hidden>
+  <button id="bSol" class="cevir" aria-label="Sola çevir">⟲</button>
+  <button id="bSag" class="cevir" aria-label="Sağa çevir">⟳</button>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section id="e-baslik" class="ekran" aria-labelledby="tBaslik">
+  <div class="kart">
+    <h1 id="tBaslik" data-t="oyunAdi"></h1>
+    <p data-t="altBaslik"></p>
+    <div class="dugmeler">
+      <button id="bBasla" class="ana"></button>
+      <button id="bOdalar" data-t="odalar"></button>
+      <button id="bAyarlar" data-t="ayarlar"></button>
+    </div>
+  </div>
+</section>
+
+<section id="e-odalar" class="ekran" hidden aria-labelledby="tOdalar">
+  <div class="kart">
+    <h2 id="tOdalar" data-t="odaSec"></h2>
+    <ul class="odalar" id="odaListe"></ul>
+    <div class="dugmeler"><button class="geriBtn" data-t="geri"></button></div>
+  </div>
+</section>
+
+<section id="e-ayar" class="ekran" hidden aria-labelledby="tAyar">
+  <div class="kart">
+    <h2 id="tAyar" data-t="ayarlar"></h2>
+    <label class="sec"><input type="checkbox" id="azHareket"> <span data-t="hareketiAzalt"></span></label>
+    <h3 data-t="erisimBaslik"></h3>
+    <p data-t="erisimNotu"></p>
+    <p id="kayitUyari" hidden data-t="kayitYok"></p>
+    <button id="bSifirla" data-t="ilerlemeSifirla"></button>
+    <div id="onay" hidden>
+      <p data-t="sifirlaEmin"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="bEvet" class="ana" data-t="evetSil"></button><button id="bHayir" data-t="vazgec"></button></div>
+    </div>
+    <div class="dugmeler"><button class="geriBtn" data-t="geri"></button></div>
+  </div>
+</section>
+
+<section id="e-yardim" class="ekran" hidden aria-labelledby="tYardim">
+  <div class="kart">
+    <h2 id="tYardim" data-t="yardim"></h2>
+    <div id="yardimListe"></div>
+    <h3 data-t="simgeBaslik"></h3>
+    <ul class="simge" id="simgeListe"></ul>
+    <div class="dugmeler"><button class="geriBtn" data-t="kapat"></button></div>
+  </div>
+</section>
+
+<section id="e-bitti" class="ekran" hidden aria-labelledby="tBitti">
+  <div class="kart">
+    <h2 id="tBitti" data-t="odaBitti"></h2>
+    <p id="bittiMetin"></p>
+    <div class="dugmeler"><button id="bSonraki" class="ana" data-t="sonrakiOda"></button><button id="bListe" data-t="odalaraDon"></button></div>
+  </div>
+</section>
+
+<script src="metin.js"></script>
+<script src="motor.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>

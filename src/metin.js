@@ -1,0 +1,33 @@
+/* Tüm oyuncu metinleri burada; kod metin içermez. */
+window.METIN = {
+  oyunAdi: 'Gölge Merdivenleri',
+  altBaslik: 'Bir gölge rasathanesinde üç oda. Yapıyı çevir, yolları birleştir, feneri çıkışa ulaştır.',
+  basla: 'Başla', devam: 'Devam et', odalar: 'Odalar', ayarlar: 'Ayarlar', geri: 'Geri', kapat: 'Kapat',
+  odaSec: 'Oda seç',
+  odaAdlari: { kopru: 'Döner Köprü', salter: 'Ay Şalteri', optik: 'Optik Birleşim' },
+  odaIpucu: {
+    kopru: 'Pirinç çarka dokun: köprü dönsün ve iki kıyıyı birleştirsin.',
+    salter: 'Ay plakasına bas; gizli basamaklar yükselsin.',
+    optik: 'Buradan bakınca kenarı birleşen mercek taşları gerçekten birleşir. Çarkı çevir, yolu hizala.'
+  },
+  durumKilitli: 'Kilitli: önceki odayı bitir', durumTamam: 'Tamamlandı', durumAcik: 'Açık',
+  yenidenBasla: 'Yeniden başla', yardim: 'Nasıl oynanır', solaCevir: 'Sola çevir', sagaCevir: 'Sağa çevir',
+  ulasilamaz: 'Oraya yol yok.', mesgul: 'Yapı dönüyor, bekle.', donusBekliyor: 'Adım bitince dönecek.',
+  yolKesildi: 'Yol değişti; fener güvenli taşta durdu.', salterAcildi: 'Şalter açıldı: basamaklar yükseldi.',
+  kilitlendi: 'Yapı yerine oturdu.', odaBitti: 'Oda tamamlandı', sonrakiOda: 'Sonraki oda',
+  hepsiBitti: 'Üç odayı da tamamladın. Rasathanenin gölgeleri seninle hizada.', odalaraDon: 'Odalara dön',
+  hareketiAzalt: 'Hareketi azalt', ilerlemeSifirla: 'İlerlemeyi sıfırla', sifirlaEmin: 'Tüm oda ilerlemesi silinsin mi?',
+  evetSil: 'Evet, sil', vazgec: 'Vazgeç', sifirlandi: 'İlerleme sıfırlandı.',
+  erisimBaslik: 'Erişim ve ödeme',
+  erisimNotu: 'Bu prototipte gerçek para, reklam, can veya satın alma yoktur. Üç oda ücretsizdir, tekrar oynanabilir ve çevrimdışı çalışır. İlerleme yalnız bu tarayıcıda saklanır.',
+  kayitYok: 'Bu tarayıcı ilerlemeyi saklayamıyor; bitirdiğin odalar yalnız bu oturumda kalır.',
+  simgeBaslik: 'Taş simgeleri',
+  simgeler: [['halka', 'Halka: döner yapı taşı'], ['plaka', 'Kare içinde kare: şalter plakası'], ['kemer', 'Kemer: çıkış'], ['mercek', 'Mercek: optik birleşim taşı'], ['kesik', 'Kesik çizgi: henüz gizli taş']],
+  yardimMetni: [
+    'Bir taşa dokun: fener oraya yürür. Yol yoksa hiç kıpırdamaz.',
+    'Pirinç çarka dokun, çarkı yana sürükle ya da alttaki düğmeleri kullan: yapı 90° döner.',
+    'Fener yürürken çevirirsen dönüş, o adım bitince başlar.',
+    'Klavye: Q / E çevir, R yeniden başla, Esc geri.'
+  ],
+  odaSayac: (i, n) => `Oda ${i} / ${n}`
+};
