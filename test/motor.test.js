@@ -74,6 +74,7 @@ test('oda 3: fener döner parçadayken taşınır', () => {
 
 test('bozuk kayıt güvenle boşa döner', () => {
   assert.deepEqual(E.parseSave('{bozuk'), E.emptySave());
+  assert.equal(E.parseSave('{"v":1,"done":[],"ses":false}').muzik, true); // eski kayıt uyumlu
   assert.deepEqual(E.parseSave('{"v":1,"done":["kopru","yok"]}').done, ['kopru']);
 });
 
@@ -109,4 +110,19 @@ test('gece avlusu: şalter + kaydırma + mercek ile tam çözüm', () => {
   E.tap(w, lens); run(w, 4); assert.equal(w.player.at, lens);
   E.requestRotate(w, 'g5', 1); run(w, 1);
   assert.equal(E.tap(w, goal(w)), 'ok'); run(w, 5); assert.equal(w.done, true);
+});
+
+test('yıldız kulesi: iki yapı birlikte gerekir', () => {
+  const o = E.ODALAR.find(o => o.id === 'kule');
+  const r = E.solve(o); assert.ok(r); assert.ok(r.moves >= 3, 'en az 3 yapı hamlesi: ' + r.moves);
+  const w = room('kule');
+  E.requestRotate(w, 'g6a', 1); run(w, 1);
+  E.tap(w, w.level.tiles.findIndex(t => t.plate)); run(w, 4);
+  const bar = w.level.tiles.findIndex(t => t.g === 'g6b' && t.x === 9);
+  assert.equal(E.tap(w, bar), 'ok'); run(w, 6); assert.equal(w.player.at, bar);
+  assert.equal(E.requestRotate(w, 'g6b', 1), 'started'); run(w, 1);
+  assert.equal(E.tap(w, goal(w)), 'unreachable');
+  E.requestRotate(w, 'g6b', 1); run(w, 1);
+  assert.equal(E.requestRotate(w, 'g6b', 1), 'blocked');
+  assert.equal(E.tap(w, goal(w)), 'ok'); run(w, 4); assert.equal(w.done, true);
 });

@@ -1,8 +1,8 @@
 # Gölge Merdivenleri
 
-Bir gölge rasathanesinde geçen, beş odalık özgün izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak Fener Bekçisi'ni yürütür, pirinç çarkla yapıları 90° çevirir, raylı platformları kaydırır, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer.
+Bir gölge rasathanesinde geçen, altı odalık özgün izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak Fener Bekçisi'ni yürütür, pirinç çarkla yapıları 90° çevirir, raylı platformları kaydırır, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer.
 
-Odalar: Döner Köprü · Ay Şalteri · Optik Birleşim · Kayan Geçit · Gece Avlusu. Her odanın kendi gökyüzü teması, tarayıcıda üretilen çan sesleri (Ayarlar'dan kapatılabilir) ve kemer pencereli taş yapıları vardır.
+Odalar: Döner Köprü · Ay Şalteri · Optik Birleşim · Kayan Geçit · Gece Avlusu · Yıldız Kulesi. Her odanın kendi gökyüzü teması, tarayıcıda üretilen sakin müzik ve çan sesleri (Ayarlar'dan ayrı ayrı kapatılabilir), oda sonlarında kısa "Rasathane günlüğü" metinleri ve kemer pencereli taş yapıları vardır.
 
 ## Çalıştırma
 Derleme yok. `src/index.html` dosyasını tarayıcıda açın (çevrimdışı çalışır).

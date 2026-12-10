@@ -10,7 +10,7 @@
   const sysReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reduce = () => sysReduce || save.azHareket;
 
-  let roomIdx = 0, w = null, lv = null, reveal = {}, marks = [], screen = 'baslik', prevScreen = 'baslik', time = 0;
+  let secili = null, roomIdx = 0, w = null, lv = null, reveal = {}, marks = [], screen = 'baslik', prevScreen = 'baslik', time = 0;
   let view = { s: 1, ox: 0, oy: 0 }, W = 0, H = 0;
 
   // ---- metinleri yerleştir
@@ -43,7 +43,7 @@
     $('ipucu').hidden = name !== 'oyun';
     if (name === 'odalar') renderRooms();
     if (name === 'baslik') $('bBasla').textContent = save.done.length ? M.devam : M.basla;
-    if (name === 'ayar') { $('azHareket').checked = save.azHareket; $('sesAcik').checked = save.ses; $('kayitUyari').hidden = storeOk; $('onay').hidden = true; }
+    if (name === 'ayar') { $('azHareket').checked = save.azHareket; $('sesAcik').checked = save.ses; $('muzikAcik').checked = save.muzik; $('kayitUyari').hidden = storeOk; $('onay').hidden = true; }
     const first = name === 'oyun' ? null : $('e-' + name).querySelector('button,input');
     if (first) first.focus({ preventScroll: true });
     void playing;
@@ -71,13 +71,15 @@
   $('bYardim').onclick = () => show('yardim');
   $('bSol').onclick = () => rotate(-1);
   $('bSag').onclick = () => rotate(1);
+  $('bSec').onclick = secDongu;
   $('bListe').onclick = () => show('odalar');
   $('bSonraki').onclick = () => { if (roomIdx + 1 < E.ODALAR.length) startRoom(roomIdx + 1); else show('odalar'); };
   $('azHareket').onchange = e => { save = Object.assign({}, save, { azHareket: e.target.checked }); persist(); applyMotion(); };
   $('sesAcik').onchange = e => { save = Object.assign({}, save, { ses: e.target.checked }); persist(); if (save.ses) ses.baslat(); };
+  $('muzikAcik').onchange = e => { save = Object.assign({}, save, { muzik: e.target.checked }); persist(); muzik.ac(save.muzik); };
   $('bSifirla').onclick = () => { $('onay').hidden = false; $('bHayir').focus(); };
   $('bHayir').onclick = () => { $('onay').hidden = true; $('bSifirla').focus(); };
-  $('bEvet').onclick = () => { save = Object.assign(E.emptySave(), { azHareket: save.azHareket, ses: save.ses }); persist(); $('onay').hidden = true; toast(M.sifirlandi); prevScreen = 'baslik'; };
+  $('bEvet').onclick = () => { save = Object.assign(E.emptySave(), { azHareket: save.azHareket, ses: save.ses, muzik: save.muzik }); persist(); $('onay').hidden = true; toast(M.sifirlandi); prevScreen = 'baslik'; };
 
   let toastT = 0;
   function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
@@ -87,14 +89,21 @@
     roomIdx = i; lv = E.ODALAR[i]; w = E.createWorld(lv); reveal = {}; marks = []; applyMotion();
     $('hAd').textContent = M.odaAdlari[lv.id]; $('hSayac').textContent = M.odaSayac(i + 1, E.ODALAR.length);
     $('ipucu').textContent = M.odaIpucu[lv.id];
-    const G0 = Object.values(lv.groups)[0], kay = G0 && G0.kind === 'slide';
-    $('bSol').textContent = kay ? '←' : '⟲'; $('bSag').textContent = kay ? '→' : '⟳';
-    $('bSol').setAttribute('aria-label', kay ? M.geriKaydir : M.solaCevir); $('bSag').setAttribute('aria-label', kay ? M.ileriKaydir : M.sagaCevir);
+    secili = Object.keys(lv.groups)[0] || null; $('bSec').hidden = Object.keys(lv.groups).length < 2; seciliGuncelle();
+    muzik.oda(i);
     fit(); show('oyun');
   }
-  function rotate(dir) {
+  function seciliGuncelle() {
+    const G = secili && lv.groups[secili], kay = G && G.kind === 'slide';
+    $('bSol').textContent = kay ? '←' : '⟲'; $('bSag').textContent = kay ? '→' : '⟳';
+    $('bSol').setAttribute('aria-label', kay ? M.geriKaydir : M.solaCevir); $('bSag').setAttribute('aria-label', kay ? M.ileriKaydir : M.sagaCevir);
+    const ad = kay ? M.yapiRay : M.yapiCark; $('bSec').textContent = ad; $('bSec').setAttribute('aria-label', M.yapiSec + ': ' + ad);
+  }
+  function sec(g) { if (g && g !== secili) { secili = g; seciliGuncelle(); toast(M.yapiSecildi(lv.groups[g].kind === 'slide' ? M.yapiRay : M.yapiCark)); } }
+  function secDongu() { const gs = Object.keys(lv.groups); if (gs.length > 1) sec(gs[(gs.indexOf(secili) + 1) % gs.length]); }
+  function rotate(dir, g) {
     if (screen !== 'oyun' || !w) return;
-    const g = Object.keys(lv.groups)[0]; if (!g) return;
+    g = g || secili; if (!g) return;
     ses.baslat();
     const r = E.requestRotate(w, g, dir);
     if (r === 'queued') toast(M.donusBekliyor);
@@ -124,6 +133,39 @@
       salter() { ton(hz(0), 0, .6); ton(hz(7), .12, .8); },
       hayir() { ton(110, 0, .18, 'triangle', .12); },
       bitti() { [0, 4, 7, 12, 16].forEach((n, k) => ton(hz(NOTA[n % 8] || n), k * .11, 1.2, 'sine', .22)); }
+    };
+  })();
+
+  // ---- müzik: üretken, sakin; oda başına farklı ton merkezi (özgün, dosya yok)
+  const muzik = (() => {
+    let ac = null, ana = null, pad = [], zam = 0, odaI = 0;
+    const KOK = [196, 174.6, 220, 207.7, 164.8, 185], DIZI = [0, 2, 4, 7, 9, 12, 14, 16];
+    function kur() {
+      if (ac || !save.muzik) return;
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); ana = ac.createGain(); ana.gain.value = 0; ana.connect(ac.destination); padKur(); ana.gain.linearRampToValueAtTime(.14, ac.currentTime + 2.5); } catch (e) { ac = null; }
+    }
+    function padKur() {
+      pad.forEach(o => { try { o.stop(); } catch (e) {} }); pad = [];
+      const k = KOK[odaI % KOK.length] / 2;
+      for (const [f, g] of [[k, .22], [k * 1.5, .12], [k * 1.002, .18]]) {
+        const o = ac.createOscillator(), gg = ac.createGain(), lp = ac.createBiquadFilter();
+        o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 600; gg.gain.value = g;
+        o.connect(lp); lp.connect(gg); gg.connect(ana); o.start(); pad.push(o);
+      }
+    }
+    function nota() {
+      if (!ac || !save.muzik || document.hidden) return;
+      const k = KOK[odaI % KOK.length], n = DIZI[(Math.random() * DIZI.length) | 0], f = k * 2 ** (n / 12), t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .04); g.gain.exponentialRampToValueAtTime(.0005, t + 3.2);
+      o.connect(g); g.connect(ana); o.start(t); o.stop(t + 3.3);
+    }
+    return {
+      baslat() { kur(); if (ac && ac.state === 'suspended' && save.muzik) ac.resume(); },
+      tik(dt) { if (!ac) return; zam -= dt; if (zam <= 0) { nota(); zam = 1.4 + Math.random() * 2.2; } },
+      oda(i) { odaI = i; if (ac) padKur(); },
+      ac(acik) { if (acik) { kur(); if (ac) { ac.resume(); ana.gain.linearRampToValueAtTime(.14, ac.currentTime + 1); } } else if (ac) { ana.gain.linearRampToValueAtTime(0, ac.currentTime + .4); setTimeout(() => ac && !save.muzik && ac.suspend(), 450); } },
+      dur() { if (ac) ac.suspend(); }, surdur() { if (ac && save.muzik) ac.resume(); }
     };
   })();
 
@@ -260,6 +302,7 @@
     const G = lv.groups[g], h = handleScreen(g), [bx, by] = proj(G.hx, G.hy, G.hz - .2), s = view.s;
     cx.strokeStyle = '#94702f'; cx.lineWidth = 4 * s; cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(h.x, h.y); cx.stroke();
     cx.fillStyle = 'rgba(224,178,92,.22)'; cx.beginPath(); cx.arc(h.x, h.y, h.r * 1.6, 0, Math.PI * 2); cx.fill();
+    if (g === secili && Object.keys(lv.groups).length > 1) { cx.save(); cx.setLineDash([4 * s, 3 * s]); cx.strokeStyle = '#3a2f6b'; cx.lineWidth = 2 * s; cx.beginPath(); cx.arc(h.x, h.y, h.r * 1.75, 0, Math.PI * 2); cx.stroke(); cx.restore(); }
     if (G.kind === 'slide') { // ray ve topuz: topuz konumu kaydırma değerini gösterir
       const [ax, ay] = slideAxisScreen(g), L = h.r * 1.3, k = (groupVal(g) - G.min) / Math.max(1, G.max - G.min) * 2 - 1;
       cx.strokeStyle = '#94702f'; cx.lineWidth = 5 * s; cx.beginPath(); cx.moveTo(h.x - ax * L, h.y - ay * L); cx.lineTo(h.x + ax * L, h.y + ay * L); cx.stroke();
@@ -314,18 +357,19 @@
     return -1;
   }
   let down = null;
+  document.addEventListener('pointerdown', () => muzik.baslat());
   cv.addEventListener('pointerdown', e => { if (screen !== 'oyun') return; ses.baslat(); down = { x: e.clientX, y: e.clientY, g: hitHandle(e.clientX, e.clientY), used: false }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => {
     if (!down || !down.g || down.used) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y, G = lv.groups[down.g];
-    if (G.kind === 'slide') { const [ax, ay] = slideAxisScreen(down.g), pr = dx * ax + dy * ay; if (Math.abs(pr) > 30) { down.used = true; rotate(pr > 0 ? 1 : -1); } }
-    else if (Math.abs(dx) > 34) { down.used = true; rotate(dx > 0 ? 1 : -1); }
+    if (G.kind === 'slide') { const [ax, ay] = slideAxisScreen(down.g), pr = dx * ax + dy * ay; if (Math.abs(pr) > 30) { down.used = true; sec(down.g); rotate(pr > 0 ? 1 : -1, down.g); } }
+    else if (Math.abs(dx) > 34) { down.used = true; sec(down.g); rotate(dx > 0 ? 1 : -1, down.g); }
   });
   cv.addEventListener('pointerup', e => {
     if (!down || screen !== 'oyun') { down = null; return; }
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     if (!down.used && moved < 12) {
-      if (down.g) { const G = lv.groups[down.g]; rotate(G.kind === 'slide' && !E.canMove(w, down.g, 1) ? -1 : 1); }
+      if (down.g) { sec(down.g); const G = lv.groups[down.g]; rotate(G.kind === 'slide' && !E.canMove(w, down.g, 1) ? -1 : 1, down.g); }
       else { const i = hitTile(e.clientX, e.clientY); if (i >= 0) { const r = E.tap(w, i); if (r === 'unreachable') { marks.push({ i, t: time }); toast(M.ulasilamaz); ses.hayir(); } else if (r === 'busy') toast(M.mesgul); } }
     }
     down = null;
@@ -338,6 +382,7 @@
     if (k === 'q' || e.key === 'ArrowLeft') rotate(-1);
     else if (k === 'e' || e.key === 'ArrowRight') rotate(1);
     else if (k === 'r') startRoom(roomIdx);
+    else if (k === 's' || e.key === 'Tab' && !e.shiftKey && Object.keys(lv.groups).length > 1 && document.activeElement === document.body) { if (e.key === 'Tab') e.preventDefault(); secDongu(); }
     else if (k === 'h' || k === '?') show('yardim');
   });
 
@@ -354,7 +399,8 @@
         ses.bitti(); const r = E.completeRoom(save, ev.id); if (r.changed) { save = r.save; persist(); }
         const last = roomIdx + 1 >= E.ODALAR.length;
         $('bittiMetin').textContent = last ? M.hepsiBitti : M.odaAdlari[lv.id] + ' · ' + M.durumTamam;
-        $('bSonraki').textContent = last ? M.odalaraDon : M.sonrakiOda;
+        $('gunluk').textContent = M.gunluk[lv.id] || ''; $('gunlukBas').hidden = !M.gunluk[lv.id];
+        $('bSonraki').textContent = last ? M.odalaraDon : M.sonrakiOda; $('bListe').hidden = last;
         setTimeout(() => { if (screen === 'oyun') show('bitti'); }, reduce() ? 150 : 700);
       }
     }
@@ -363,13 +409,14 @@
   function frame(now) {
     const dt = Math.min((now - last) / 1000 || 0, .05); last = now; time += dt;
     if (screen === 'oyun') { E.update(w, dt); drain(); }
+    muzik.tik(dt);
     for (const sid in w.pressed) reveal[sid] = Math.min(1, (reveal[sid] || 0) + dt * (reduce() ? 8 : 1.6));
     background(); drawWorld();
     raf = requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelAnimationFrame(raf);
-    else { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (document.hidden) { cancelAnimationFrame(raf); muzik.dur(); }
+    else { last = performance.now(); raf = requestAnimationFrame(frame); muzik.surdur(); }
   });
 
   lv = E.ODALAR[0]; w = E.createWorld(lv); fit(); show('baslik');

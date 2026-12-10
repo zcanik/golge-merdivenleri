@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gölge Merdivenleri</title>
-<meta name="claude:search" content="Gölge Merdivenleri, bir gölge rasathanesinde geçen beş odalık izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak küçük bir feneri yürütür, pirinç çarkla yapıları 90 derece çevirir, raylı platformları kaydırır, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer. Oda başına şafak, gece, deniz ve gül tonlarında gökyüzü, kemer pencereli taş yapılar ve pirinç ayrıntılar; imkânsız geometri ve optik illüzyon bulmacası türünde, reklamsız ve çevrimdışı.">
+<meta name="claude:search" content="Gölge Merdivenleri, bir gölge rasathanesinde geçen altı odalık izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak küçük bir feneri yürütür, pirinç çarkla yapıları 90 derece çevirir, raylı platformları kaydırır, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer. Oda başına şafak, gece, deniz ve gül tonlarında gökyüzü, kemer pencereli taş yapılar ve pirinç ayrıntılar; imkânsız geometri ve optik illüzyon bulmacası türünde, reklamsız ve çevrimdışı.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap" rel="stylesheet">
 <style>
@@ -30,6 +30,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #alt>*{pointer-events:auto}
 #ipucu{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;width:min(520px,calc(100% - 24px));text-align:center;color:var(--ink);font-size:15px;margin:0;pointer-events:none;background:rgba(24,24,60,.72);border-radius:14px;padding:8px 14px}
 .cevir{font-size:22px;width:56px;height:56px;border-radius:50%}
+.secBtn{min-height:56px;border-radius:28px;font-weight:700;padding:8px 18px}
+.secBtn[hidden]{display:none}
+.gunluk{font-family:Marcellus,serif;font-size:17px;color:var(--ink)!important;border-left:2px solid var(--brass);padding-left:12px}
 .ekran{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(14,14,40,.55)}
 .ekran[hidden],#hud[hidden],#alt[hidden],#ipucu[hidden]{display:none}
 .kart{width:min(460px,100%);max-height:calc(100% - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 60px #0008}
@@ -68,6 +71,7 @@ label.sec input{width:22px;height:22px;accent-color:var(--brass)}
 <p id="ipucu" hidden></p>
 <div id="alt" hidden>
   <button id="bSol" class="cevir" aria-label="Sola çevir">⟲</button>
+  <button id="bSec" class="secBtn" hidden></button>
   <button id="bSag" class="cevir" aria-label="Sağa çevir">⟳</button>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -95,6 +99,7 @@ label.sec input{width:22px;height:22px;accent-color:var(--brass)}
 <section id="e-ayar" class="ekran" hidden aria-labelledby="tAyar">
   <div class="kart">
     <h2 id="tAyar" data-t="ayarlar"></h2>
+    <label class="sec"><input type="checkbox" id="muzikAcik"> <span data-t="muzikAyar"></span></label>
     <label class="sec"><input type="checkbox" id="sesAcik"> <span data-t="sesAyar"></span></label>
     <label class="sec"><input type="checkbox" id="azHareket"> <span data-t="hareketiAzalt"></span></label>
     <h3 data-t="erisimBaslik"></h3>
@@ -123,6 +128,8 @@ label.sec input{width:22px;height:22px;accent-color:var(--brass)}
   <div class="kart">
     <h2 id="tBitti" data-t="odaBitti"></h2>
     <p id="bittiMetin"></p>
+    <h3 id="gunlukBas" data-t="gunlukBaslik"></h3>
+    <p id="gunluk" class="gunluk"></p>
     <div class="dugmeler"><button id="bSonraki" class="ana" data-t="sonrakiOda"></button><button id="bListe" data-t="odalaraDon"></button></div>
   </div>
 </section>

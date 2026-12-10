@@ -40,7 +40,19 @@
         { x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, { x: 3, y: 0, z: 0, optic: 1 },
         { x: 1, y: 1, z: 0, plate: 's5' },
         { x: 5, y: 2, z: 2, g: 'g5', optic: 1 }, { x: 5, y: 3, z: 2, g: 'g5' }, { x: 5, y: 4, z: 2, g: 'g5' },
-        { x: 8, y: 4, z: 2, hidden: 's5' }, { x: 9, y: 4, z: 2, goal: 1, pillar: 1 }] }
+        { x: 8, y: 4, z: 2, hidden: 's5' }, { x: 9, y: 4, z: 2, goal: 1, pillar: 1 }] },
+    { id: 'kule', tema: 'safak', start: 0,
+      groups: {
+        g6a: { kind: 'rot', px: 4, py: 5, v: 1, hx: 6.6, hy: 8.4, hz: 0 },
+        g6b: { kind: 'slide', axis: 3, min: 0, max: 2, v: 0, hx: 12.2, hy: 2.8, hz: 0 } },
+      tiles: [
+        { x: 0, y: 5, z: 0 }, { x: 1, y: 5, z: 0 }, { x: 2, y: 5, z: 0 }, { x: 1, y: 6, z: 0, plate: 's6' },
+        { x: 3, y: 5, z: 0, g: 'g6a' }, { x: 4, y: 5, z: 0, g: 'g6a', pivot: 1 }, { x: 5, y: 5, z: 0, g: 'g6a' },
+        { x: 6, y: 5, z: 0 },
+        { x: 6, y: 4, z: 0, hidden: 's6', up: 3 }, { x: 6, y: 3, z: 1, hidden: 's6', up: 3 },
+        { x: 6, y: 2, z: 2, pillar: 1 },
+        { x: 7, y: 2, z: 2, g: 'g6b' }, { x: 8, y: 2, z: 2, g: 'g6b' }, { x: 9, y: 2, z: 2, g: 'g6b' },
+        { x: 10, y: 0, z: 2 }, { x: 11, y: 0, z: 2, goal: 1, pillar: 1 }] }
   ];
 
   function createWorld(level, opt) {
@@ -185,10 +197,10 @@
     }
     return null;
   }
-  const emptySave = () => ({ v: 1, done: [], azHareket: false, ses: true });
+  const emptySave = () => ({ v: 1, done: [], azHareket: false, ses: true, muzik: true });
   function parseSave(raw) {
     try { const s = JSON.parse(raw); if (!s || s.v !== 1 || !Array.isArray(s.done)) return emptySave();
-      return { v: 1, done: s.done.filter(id => ODALAR.some(o => o.id === id)), azHareket: !!s.azHareket, ses: s.ses !== false }; } catch (e) { return emptySave(); }
+      return { v: 1, done: s.done.filter(id => ODALAR.some(o => o.id === id)), azHareket: !!s.azHareket, ses: s.ses !== false, muzik: s.muzik !== false }; } catch (e) { return emptySave(); }
   }
   function completeRoom(save, id) {
     if (save.done.includes(id)) return { save, changed: false };
