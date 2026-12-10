@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gölge Merdivenleri</title>
-<meta name="claude:search" content="Gölge Merdivenleri, bir gece rasathanesinde geçen üç odalık izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak küçük bir feneri yürütür, pirinç çarkla yapıları 90 derece çevirir, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer. Çivit gökyüzü, ay taşı bloklar ve pirinç ayrıntılar; imkânsız geometri ve optik illüzyon bulmacası türünde, reklamsız ve çevrimdışı.">
+<meta name="claude:search" content="Gölge Merdivenleri, bir gölge rasathanesinde geçen beş odalık izometrik yol bulmacası prototipi. Oyuncu taşlara dokunarak küçük bir feneri yürütür, pirinç çarkla yapıları 90 derece çevirir, raylı platformları kaydırır, şalterle gizli basamakları açar ve perspektifte birleşen mercek taşlarından geçer. Oda başına şafak, gece, deniz ve gül tonlarında gökyüzü, kemer pencereli taş yapılar ve pirinç ayrıntılar; imkânsız geometri ve optik illüzyon bulmacası türünde, reklamsız ve çevrimdışı.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap" rel="stylesheet">
 <style>
@@ -22,13 +22,13 @@ button{font:inherit;color:inherit;min-height:44px;min-width:44px;border-radius:1
 button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 button.ana{background:var(--brass);color:#1c1638;border-color:var(--brass);font-weight:700}
 button:disabled{opacity:.5;cursor:not-allowed}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#15163aee,#15163a00)}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#15163af2 62%,#15163a00)}
 #hud .ad{flex:1;text-align:center;line-height:1.2}
 #hud .ad b{display:block;font:22px/1.1 Marcellus,serif;letter-spacing:.01em}
 #hud .ad small{color:var(--mut);font-size:13px}
 #alt{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:12px;padding:10px 10px max(14px,env(safe-area-inset-bottom));pointer-events:none}
 #alt>*{pointer-events:auto}
-#ipucu{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:min(520px,calc(100% - 24px));text-align:center;color:var(--mut);font-size:15px;margin:0;pointer-events:none}
+#ipucu{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;width:min(520px,calc(100% - 24px));text-align:center;color:var(--ink);font-size:15px;margin:0;pointer-events:none;background:rgba(24,24,60,.72);border-radius:14px;padding:8px 14px}
 .cevir{font-size:22px;width:56px;height:56px;border-radius:50%}
 .ekran{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(14,14,40,.55)}
 .ekran[hidden],#hud[hidden],#alt[hidden],#ipucu[hidden]{display:none}
@@ -95,6 +95,7 @@ label.sec input{width:22px;height:22px;accent-color:var(--brass)}
 <section id="e-ayar" class="ekran" hidden aria-labelledby="tAyar">
   <div class="kart">
     <h2 id="tAyar" data-t="ayarlar"></h2>
+    <label class="sec"><input type="checkbox" id="sesAcik"> <span data-t="sesAyar"></span></label>
     <label class="sec"><input type="checkbox" id="azHareket"> <span data-t="hareketiAzalt"></span></label>
     <h3 data-t="erisimBaslik"></h3>
     <p data-t="erisimNotu"></p>

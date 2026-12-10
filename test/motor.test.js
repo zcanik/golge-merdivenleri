@@ -76,3 +76,37 @@ test('bozuk kayıt güvenle boşa döner', () => {
   assert.deepEqual(E.parseSave('{bozuk'), E.emptySave());
   assert.deepEqual(E.parseSave('{"v":1,"done":["kopru","yok"]}').done, ['kopru']);
 });
+
+test('her oda çözülebilir ve hiçbiri başlangıçta hamlesiz bitmez', () => {
+  for (const o of E.ODALAR) {
+    const w = E.createWorld(o), g = o.tiles.findIndex(t => t.goal);
+    assert.equal(E.reachable(w, o.start).has(g), false, o.id);
+    assert.ok(E.solve(o), o.id + ' çözülemiyor');
+  }
+});
+
+test('kayan geçit: sınır dışına kaymaz, fener platformla taşınır', () => {
+  const w = room('kayan');
+  assert.equal(E.requestRotate(w, 'g4', 1), 'blocked');
+  assert.equal(E.requestRotate(w, 'g4', -1), 'started'); run(w, 1);
+  assert.equal(E.requestRotate(w, 'g4', -1), 'blocked');
+  const bar = w.level.tiles.findIndex(t => t.g === 'g4' && t.y === 3);
+  assert.equal(E.tap(w, bar), 'ok'); run(w, 3); assert.equal(w.player.at, bar);
+  assert.deepEqual(E.pos(w, bar), { x: 2, y: 3, z: 0 });
+  E.requestRotate(w, 'g4', 1); run(w, 1);
+  assert.deepEqual(E.pos(w, bar), { x: 3, y: 3, z: 0 }); assert.equal(w.player.at, bar);
+  const plate = w.level.tiles.findIndex(t => t.plate);
+  E.tap(w, plate); run(w, 3); assert.equal(w.pressed.s4, true);
+  assert.equal(E.tap(w, goal(w)), 'ok'); run(w, 5); assert.equal(w.done, true);
+});
+
+test('gece avlusu: şalter + kaydırma + mercek ile tam çözüm', () => {
+  const w = room('avlu'), plate = w.level.tiles.findIndex(t => t.plate);
+  E.tap(w, plate); run(w, 3);
+  E.requestRotate(w, 'g5', -1); run(w, 1);
+  const lens = w.level.tiles.findIndex(t => t.g === 'g5' && t.optic);
+  assert.ok(E.links(w)[3].includes(lens));
+  E.tap(w, lens); run(w, 4); assert.equal(w.player.at, lens);
+  E.requestRotate(w, 'g5', 1); run(w, 1);
+  assert.equal(E.tap(w, goal(w)), 'ok'); run(w, 5); assert.equal(w.done, true);
+});
